@@ -1,0 +1,142 @@
+/* Loaded only on about.html. The shared header, buttons and footer use style.css. */
+.about-page header { border-bottom: 1px solid var(--line); }
+.about-page .menu-toggle { order: 1; }
+.about-page #menu [aria-current] {
+  text-decoration: underline 2px var(--pink);
+  text-underline-offset: .65em;
+}
+.about-page .breadcrumb {
+  gap: 1.3em;
+  min-height: clamp(64px, 6vw, 82px);
+  font-size: .875rem;
+  font-weight: 400;
+}
+.breadcrumb a { padding-block: 8px; }
+.breadcrumb span::before {
+  content: "";
+  display: inline-block;
+  width: .45em;
+  height: .45em;
+  margin: 0 1.3em .14em 0;
+  border: solid currentColor;
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+
+/* Extend the meeting photo to the viewport edge without counting the scrollbar. */
+.about-page main { container-type: inline-size; }
+.philosophy {
+  position: relative;
+  aspect-ratio: 1.54;
+  margin-bottom: var(--space);
+}
+.principle { padding-top: 9%; }
+.principle h1 { margin: 0; line-height: 1.4; }
+.principle p {
+  margin-top: 7.5%;
+  font-size: min(3.03vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.86;
+}
+.principle p span { position: relative; }
+.principle svg {
+  position: absolute;
+  inset: auto auto -.23em -3%;
+  width: 101%;
+  height: .29em;
+  color: var(--pink);
+}
+.meeting {
+  position: absolute;
+  inset: 0 max(-15%, 50% - 50cqw) 0 44.5%;
+  background: var(--soft);
+}
+.meeting img { width: 100%; height: 100%; object-fit: cover; }
+
+.message {
+  display: grid;
+  grid-template-columns: 47.5% 1fr;
+  gap: 5%;
+  align-items: center;
+}
+.message .photo { height: auto; aspect-ratio: 1.13; object-position: 58% center; }
+.message p { margin-top: 1em; }
+.message .signature { margin-top: 1.8em; }
+.signature strong { font-size: 1.12em; }
+.value-list {
+  display: grid;
+  grid-template-columns: 32.5% 34.5% 33%;
+  margin-top: calc(var(--space) * .6);
+}
+.value-list > div { padding-block: 10px; }
+.value-list > div + div {
+  border-left: 1px solid var(--line);
+  padding-left: clamp(16px, 2.45vw, 32px);
+}
+.value-list .icon {
+  display: block;
+  width: clamp(96px, 11vw, 144px);
+  height: auto;
+  margin: 0 0 1.5em .6em;
+}
+/* Match the service titles and descriptions on the home page. */
+.value-list h3 { font-size: 1.1875rem; }
+.value-list p { margin-top: .8em; line-height: 1.85; letter-spacing: .01em; }
+.value-list > div:not(:last-child) { padding-right: 1em; }
+.overview {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+}
+.overview dl > div {
+  display: grid;
+  grid-template-columns: 31% 1fr;
+  padding: .55em 1em;
+  border-bottom: 1px solid var(--line);
+}
+.overview dt { margin: 0; color: inherit; }
+.overview dd span { white-space: nowrap; }
+.about-page .contact-copy .btn { min-width: 222px; }
+.about-page .up { min-width: 40px; text-align: center; }
+@media (max-width: 960px) {
+  .message br, .value-list br { display: none; }
+  .message p, .value-list p { text-wrap: balance; }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .message { grid-template-columns: 43% 1fr; gap: 4%; }
+  .value-list h3 { font-size: 1.06rem; letter-spacing: .01em; }
+  .overview { grid-template-columns: 30% 1fr; }
+}
+@media (max-width: 760px) {
+  .about-page .breadcrumb { min-height: 52px; font-size: .8125rem; }
+  .philosophy { aspect-ratio: auto; }
+  .principle { padding-top: 16px; }
+  .principle p { margin-top: 1em; font-size: min(6.4vw, 2rem); }
+  .meeting {
+    position: static;
+    margin-top: 24px;
+  }
+  .meeting img { height: auto; }
+  .message, .value-list, .overview { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .message .photo { aspect-ratio: 1.8; }
+  .message .signature { margin-top: 1.4em; }
+  .value-list { gap: 0; margin-top: 24px; }
+  .value-list > div { padding-block: 24px; }
+  .value-list > div:not(:last-child) { padding-right: 0; }
+  .value-list > div:first-child { padding-top: 0; }
+  .value-list > div:last-child { padding-bottom: 0; }
+  .value-list > div + div {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .value-list .icon { width: 86px; margin: 0 0 12px; }
+  .value-list h3 { font-size: 1.1rem; }
+  .value-list p { margin-top: 8px; font-size: .96rem; }
+  .overview dl > div { grid-template-columns: 6.5em 1fr; padding: .7em 0; }
+  .about-page footer nav a { padding-block: 5px; }
+}
+@media (max-width: 365px) {
+  .overview dl > div { grid-template-columns: 6em 1fr; }
+  .about-page .bar { gap: 6px; }
+  .about-page .header-contact { padding-inline: 10px; }
+}

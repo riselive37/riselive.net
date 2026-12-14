@@ -1,0 +1,131 @@
+/* Loaded only on services.html. The shared header, buttons and footer use style.css. */
+.services-page header { border-bottom: 1px solid var(--line); }
+.services-page .menu-toggle { order: 1; }
+.services-page #menu [aria-current] {
+  text-decoration: underline 2px var(--pink);
+  text-underline-offset: .65em;
+}
+.services-page .breadcrumb {
+  gap: 1.3em;
+  min-height: clamp(64px, 6vw, 82px);
+  font-size: .875rem;
+  font-weight: 400;
+}
+.breadcrumb a { padding-block: 8px; }
+.breadcrumb span::before {
+  content: "";
+  display: inline-block;
+  width: .45em;
+  height: .45em;
+  margin: 0 1.3em .14em 0;
+  border: solid currentColor;
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+
+/* Extend the service-photo photo to the viewport edge without counting the scrollbar. */
+.services-page main { container-type: inline-size; }
+.service-hero {
+  position: relative;
+  aspect-ratio: 1.54;
+  margin-bottom: var(--space);
+}
+.principle { padding-top: 9%; }
+.principle h1 { margin: 0; line-height: 1.4; }
+.principle p {
+  margin-top: 7.5%;
+  font-size: min(3.03vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.86;
+}
+.principle p span { position: relative; }
+.principle svg {
+  position: absolute;
+  inset: auto auto -.23em -3%;
+  width: 101%;
+  height: .29em;
+  color: var(--pink);
+}
+.service-photo {
+  position: absolute;
+  inset: 0 max(-15%, 50% - 50cqw) 0 44.5%;
+  background: var(--soft);
+}
+.service-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+.offering { display:grid; grid-template-columns:36% 1fr; align-items:center; }
+.offering .heading { padding-right:1em; }
+.offering h2, .scenario h3 { font-size:1.1875rem; }
+.services-page .sketch { display:block; width:clamp(100px,11vw,144px); height:auto; margin:24px auto 0; }
+.answer { border-left:1px solid var(--line); padding:12px 0 12px 5vw; padding-left:min(5vw,60px); }
+.answer h3 { word-break:normal; margin-left:-.5em; text-wrap:balance; }
+.answer p, .scenario p { margin-top:1em; line-height:1.85; letter-spacing:.01em; }
+.examples {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:8px 16px;
+}
+.examples strong { color:var(--action); }
+.example-tags {
+  display:flex;
+  flex:1 1 18rem;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.example-tags > span {
+  padding:5px 12px;
+  border:1px solid #DEDEDE;
+  border-radius:9999px;
+  background:#F5F5F5;
+  color:#444444;
+  font-weight:700;
+  font-size:.8125rem;
+  line-height:1.55;
+  white-space:nowrap;
+}
+@media(max-width:760px) {
+  .example-tags { flex-basis:100%; }
+  .example-tags > span { font-size:.75rem; padding:5px 9px; }
+}
+.scenario ol { display:grid; grid-template-columns:repeat(3,1fr); }
+.scenario .sketch { margin:0 auto 18px; }
+.scenario p { margin-top:.4em; }
+.scenario li+li::before { display:block; top:35%; left:-6px; width:13px; height:13px; border-color:var(--pink); border-width:2px 2px 0 0; }
+.scenario li+li::after { content:""; position:absolute; top:calc(35% + 6.5px); left:-17px; background:var(--pink); width:28px; height:2px; }
+.services-page .contact-copy .btn { min-width:222px; }
+.services-page .up { min-width:40px; text-align:center; }
+@media(max-width:960px) {
+  .offering h2, .scenario h3 { font-size:1.06rem; letter-spacing:.01em; }
+  .scenario li { font-size:1rem; }
+}
+@media(max-width:760px) {
+  .services-page .breadcrumb { min-height:52px; font-size:.8125rem; }
+  .service-hero { aspect-ratio:auto; }
+  .principle { padding-top:16px; }
+  .principle p { margin-top:1em; font-size:min(6.4vw,2rem); }
+  .service-photo { position:static; margin-top:24px; }
+  .service-photo img { height:auto; }
+  .offering { display:block; }
+  .offering .heading { display:grid; grid-template-columns:1fr 20%; align-items:center; padding:0; }
+  .offering .heading span { margin-bottom:6px; }
+  .offering .sketch { grid-column:2; grid-row:1/3; width:100%; max-width:86px; margin:0 0 0 auto; }
+  .answer { padding:0; border:0; margin-top:24px; }
+  .answer h3 { font-size:1.1rem; }
+  .answer p { font-size:.96rem; }
+  .scenario h2 { word-break:keep-all; }
+  .scenario ol { grid-template-columns:1fr; gap:32px; margin-top:28px; }
+  .scenario li { padding:0; border:none; gap:5%; }
+  .scenario .sketch { width:24%; max-width:86px; margin:0; }
+  .scenario li+li::before { top:-22px; left:calc(min(12%,43px) - 5px); transform:rotate(135deg); width:8px; height:8px; }
+  .scenario li+li::after { display:none; }
+  .services-page footer nav a { padding-block:5px; }
+}
+@media(max-width:365px) {
+  .services-page .bar { gap:6px; }
+  .services-page .header-contact { padding-inline:10px; }
+  .offering .heading { grid-template-columns:1fr 16%; }
+  .scenario p { font-size:.9rem; }
+}
+
+@media(max-width:760px){.answer h3:has(wbr){word-break:keep-all;overflow-wrap:anywhere}}

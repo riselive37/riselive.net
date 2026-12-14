@@ -1,0 +1,88 @@
+.contact-page header { border-bottom: 1px solid var(--line); }
+.contact-page .menu-toggle { order: 1; }
+.contact-page #menu [aria-current] {
+  text-decoration: underline 2px var(--pink);
+  text-underline-offset: .65em;
+}
+.contact-page .breadcrumb {
+  gap: 1.3em;
+  min-height: clamp(64px, 6vw, 82px);
+  font-size: .875rem;
+  font-weight: 400;
+}
+.breadcrumb a { padding-block: 8px; }
+.breadcrumb span::before {
+  content: "";
+  display: inline-block;
+  width: .45em;
+  height: .45em;
+  margin: 0 1.3em .14em 0;
+  border: solid currentColor;
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+.contact-intro{display:grid;grid-template-columns:1fr 40%;align-items:center;padding:18px 0 42px}
+.contact-intro img{grid-area:1/2/3/3;width:100%;aspect-ratio:1.55;object-fit:contain}
+.contact-intro h1{margin:0;line-height:1.4}
+.contact-intro .heading{align-self:end;margin-bottom:18px}
+.contact-intro div:last-child{align-self:start}
+.contact-methods,.contact-flow{padding-block:clamp(40px,4.5vw,64px)}
+.contact-methods{display:grid;grid-template-columns:1fr 1fr;text-align:center}
+.contact-methods section{display:flex;flex-direction:column;align-items:center;padding-inline:4%;gap:16px}
+.contact-methods section+section{border-left:1px solid var(--line)}
+.contact-methods h2,.contact-hours p,#copy-address:not([hidden]){display:flex;align-items:center;justify-content:center;gap:14px}
+.contact-methods h2{font-size:clamp(1.25rem,2vw,1.625rem)}
+.contact-methods h2 .icon{width:54px;height:54px}
+.contact-methods p,.contact-steps p{text-wrap:balance}
+.contact-methods .btn{min-width:min(252px,100%);margin-top:auto}
+.line-code,.mail-address{display:grid;align-content:center;justify-items:center;flex:1;gap:6px}
+.line-code img{width:164px;image-rendering:pixelated}
+.mail-address strong{font:600 clamp(1.5rem,2.4vw,2rem)/1.4 Arial,sans-serif;user-select:all}
+#copy-address{min-height:44px;gap:8px;color:var(--action);font-size:.9375rem;font-weight:600;text-align:center}
+#copy-address .icon{width:22px;height:22px;stroke:currentColor}
+#copy-address:hover span{text-decoration:underline}
+.contact-steps{display:grid;grid-template-columns:repeat(3,1fr);margin-top:36px;text-align:center}
+.contact-steps>div{position:relative;padding-inline:5%}
+.contact-steps>div+div:before{content:"";position:absolute;left:-6px;top:36px;width:12px;height:12px;transform:rotate(45deg);border:solid var(--action);border-width:1.5px 1.5px 0 0}
+.contact-steps .icon{width:84px;height:84px;stroke-width:1.05}
+.contact-steps h3{font-size:1.125rem;margin:10px 0}
+.contact-steps span{color:var(--action);margin-right:.45em;font:600 1.25rem Arial,sans-serif}
+.contact-steps p{font-size:.9375rem}
+.contact-hours{display:flex;align-items:center;justify-content:center;gap:36px;background:var(--soft);padding:26px 0;font-weight:600}
+.contact-hours .icon{width:32px;height:32px;stroke-width:2}
+.contact-page footer{border-top:0}
+@media(max-width:960px){
+.contact-intro{grid-template-columns:1fr 35%}
+.contact-methods br,.contact-intro br{display:none}
+.contact-methods p{font-size:.9375rem}
+.contact-steps h3{font-size:1rem}
+}
+@media(max-width:760px){
+.contact-page .breadcrumb{min-height:52px;font-size:.8125rem}
+.contact-intro{grid-template-columns:1fr 29%;padding:16px 0 28px}
+.contact-intro h1{font-size:clamp(1.1rem,5.75vw,2rem);letter-spacing:.01em}
+.contact-intro img{grid-area:1/2;aspect-ratio:auto}
+.contact-intro .heading{margin:0;align-self:center}
+.contact-intro div:last-child{grid-column:1/-1;margin-top:18px;font-size:.96rem}
+.contact-methods{grid-template-columns:100%;padding:0}
+.contact-methods section{padding:30px 0;gap:14px}
+.contact-methods section+section{border:0;border-top:1px solid var(--line)}
+.contact-methods h2 .icon{width:40px;height:40px}
+.contact-methods p{max-width:24em}
+.line-code{display:none}
+.contact-flow h2{font-size:min(6.2vw,1.36rem)}
+.contact-steps{grid-template-columns:1fr;margin-top:10px;text-align:left}
+.contact-steps>div{display:grid;grid-template-columns:18% 1fr;column-gap:5%;padding:20px 0}
+.contact-steps>div+div{border-top:1px solid var(--line)}
+.contact-steps>div+div:before{display:none}
+.contact-steps .icon{width:100%;max-width:62px;height:auto;align-self:center;grid-row:1/3}
+.contact-steps h3{margin:0 0 4px}
+.contact-steps p{font-size:.875rem;text-wrap:pretty}
+.contact-hours{flex-direction:column;gap:5px;font-size:.875rem}
+.contact-hours p{gap:8px}
+.contact-hours .icon{width:24px;height:24px}
+}
+
+/* Reserve the copy button's row before contact.js enables it. */
+.mail-address{grid-template-rows:auto minmax(44px,auto)}
+@media(max-width:760px){.contact-steps p{text-wrap:balance}}
