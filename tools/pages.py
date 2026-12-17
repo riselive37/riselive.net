@@ -2,7 +2,7 @@
 import os,sys,tempfile,subprocess
 from pathlib import Path
 import content,portfolio,build
-from migration import require
+from migration import require, FIXED_WORKS
 
 HOST="www.riselive.net"
 ID="G-DHMC1N46T3"
@@ -35,7 +35,7 @@ def run():
     first=mode!='sync'
     posts=content.cms_posts(initial=first)
     works=portfolio.cms_works(initial=first)
-    if first:require(len(posts)==5 and not works,'initial inventory')
+    if first:require(len(posts)==5 and len(works)==len(FIXED_WORKS),'initial inventory')
     with tempfile.TemporaryDirectory(dir='.') as t:
         out=Path(t)/'site'
         build.build(out,posts,release=live,validate=True,works=works)

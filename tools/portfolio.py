@@ -1,4 +1,4 @@
-"""Read published works. The eight approved static cards are the source of truth."""
+"""Read published works. All captions come from works.description, including the eight curated cards."""
 from datetime import datetime, timezone
 from hashlib import sha256
 from html import escape
@@ -58,6 +58,15 @@ def published_time(row):
     require(stamp.tzinfo is not None,'公開日時の時差を確認')
     return stamp.astimezone(timezone.utc)
 
+def work_description(row):
+    value=row.get('description')
+    if value is None:return ''
+    require(isinstance(value,str),'制作実績の説明文を確認')
+    return value.strip()
+
+def description_html(text):
+    return f'<span class="work-description">{escape(text)}</span>' if text else ''
+
 def normalize_work(row):
     require(not any(k in row for k in ('draftKey','status')),'想定外の公開状態')
     title=row.get('title')
@@ -66,14 +75,12 @@ def normalize_work(row):
     require(isinstance(category,list) and len(category)==1 and
             category[0] in KINDS,'カテゴリーを1つ選択')
     kind,label=KINDS[category[0]]
-    tags=row.get('tags') or ''
-    require(isinstance(tags,str),'タグを確認')
     gallery=row.get('gallery') or []
     require(isinstance(gallery,list),'ギャラリーを確認')
     thumbnail=row.get('thumbnail') or (gallery[0] if gallery else None)
     require(isinstance(thumbnail,dict),'画像がありません')
     return dict(id=row['id'], title=title.strip(), kind=kind, label=label,
-                published=published_time(row), tags=tags.strip(), url=destination(row.get('url')),
+                published=published_time(row), description=work_description(row), url=destination(row.get('url')),
                 thumbnail=thumbnail,gallery=gallery)
 
 def cms_works(initial=True,reader=None):
@@ -85,7 +92,10 @@ def cms_works(initial=True,reader=None):
     if initial:require(set(FIXED_WORKS)<=set(ids),'初回は承認済み8件の照合が必要')
     require(rows==fetch(reader),'制作実績の取得中に変更を検出')
     fresh=[normalize_work(r) for r in rows if r['id'] not in FIXED_WORKS]
-    return sorted(fresh,key=lambda w:(w['published'],w['id']),reverse=True)
+    # Only the caption is editable on the curated cards. Their links, artwork
+    # and order stay independent of changes to the original CMS records.
+    curated=[dict(id=r['id'],description=work_description(r)) for r in rows if r['id'] in FIXED_WORKS]
+    return sorted(fresh,key=lambda w:(w['published'],w['id']),reverse=True)+curated
 
 def download(path):
     # Media uses a separate unauthenticated connection. Never follow redirects.
@@ -121,6 +131,12 @@ def webp_size(data):
     return tuple(int.from_bytes(data[n:n+2],'little')&16383 for n in (26,28))
 
 def render(source,works,root,loader=download):
+    descriptions={w['id']:w['description'] for w in works if w['id'] in FIXED_WORKS}
+    for work_id in FIXED_WORKS:
+        marker=f'<!--description:{work_id}-->'
+        require(source.count(marker)==1,'制作実績の説明文の挿入位置を確認')
+        source=source.replace(marker,description_html(descriptions.get(work_id,'')))
+    works=[w for w in works if w['id'] not in FIXED_WORKS]
     if not works:return source
     # Keep the approved filter order even when the newest entry is print or other.
     js=root/'works.js'
@@ -146,9 +162,9 @@ def render(source,works,root,loader=download):
     dialogs=[]
     for work in works:
         title=escape(work['title'])
-        tag='<span>'+escape(work['tags'])+'</span>' if work['tags'] else ''
+        description=description_html(work['description'])
         poster=image_tag(work['thumbnail'],860,'')
-        card=f'{poster}<span class="work-label">{work["label"]}</span><strong>{title}</strong>{tag}'
+        card=f'{poster}<span class="work-label">{work["label"]}</span><strong>{title}</strong>{description}'
         attrs=f'class="work-card" data-category="{work["kind"]}" data-work-id="{work["id"]}"'
         url=escape(work['url'])
         if url and not work['gallery']:

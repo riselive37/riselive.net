@@ -49,6 +49,7 @@
 .work-grid>*{display:flex;flex-direction:column;align-items:start;width:100%;text-align:left;line-height:1.75}
 .work-grid img{width:100%;aspect-ratio:43/27;object-fit:cover;margin-bottom:17px;border-radius:3px}
 .work-grid strong{font-size:1.1875rem;margin:10px 0 5px;letter-spacing:.01em}
+.work-description{max-width:100%;overflow-wrap:anywhere}
 .work-link{margin-top:9px}
 .work-grid>*:hover .work-link,.work-intro a:hover{text-decoration:underline;text-underline-offset:4px}
 .portfolio{padding-bottom:var(--space)}
