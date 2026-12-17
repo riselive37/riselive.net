@@ -187,3 +187,31 @@ def render(source,works,root,loader=download):
     grid='<div class="work-grid" id="projects">'
     require(source.count(grid)==source.count('</body>')==1,'制作実績の挿入位置を確認')
     return source.replace(grid,grid+'\n'+'\n'.join(cards)).replace('</body>','\n'.join(dialogs)+'\n</body>')
+
+def render_home(home, portfolio_page):
+    """Use the first three server-rendered cards, including their original actions.
+
+    Read only our own escaped card markup. Reject unexpected template changes
+    instead of skipping an entry or publishing an opener without its dialog.
+    """
+    grid=portfolio_page.split('<div class="work-grid" id="projects">',1)[1].split('</div>',1)[0]
+    cards=[]
+    dialogs=[]
+    for match in re.finditer(r'<(a|button)\b([^>]*\bclass="work-card"[^>]*)>',grid):
+        tag,attrs=match.groups()
+        body=grid[match.end():grid.index('</'+tag+'>',match.end())]
+        fields=re.match(r'\s*(<img [^>]*>)\s*<span class="work-label">([^<]+)</span>\s*<strong>([^<]+)</strong>',body)
+        require(fields and 'data-work-id="' in attrs,'トップの実績表示を確認')
+        image,label,title=fields.groups()
+        if tag=='button':
+            key=re.search(r'data-show="([A-Za-z0-9_-]+)"',attrs)
+            require(key,'実績の画像ボタンを確認')
+            opener='<dialog id="pop-'+key[1]+'"'
+            require(portfolio_page.count(opener)==1,'実績の画像表示を確認')
+            start=portfolio_page.index(opener)
+            dialogs.append(portfolio_page[start:portfolio_page.index('</dialog>',start)+len('</dialog>')])
+        cards.append(f'<{tag}{attrs}>{image}<span>{label}</span>{title}</{tag}>')
+        if len(cards)==3:break
+    require(len(cards)==3 and home.count('<!--latest-works-->')==home.count('<!--latest-work-dialogs-->')==1,
+            'トップの制作実績3件と挿入位置を確認')
+    return home.replace('<!--latest-works-->','\n'.join(cards)).replace('<!--latest-work-dialogs-->','\n'.join(dialogs))

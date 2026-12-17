@@ -59,6 +59,12 @@ def audit(root,release=False):
     assert root in path.parents and path.is_file(),(p,path)
     if u.fragment:assert u.fragment in ids[path],(p,u.fragment)
     if u.path and path.name=='article.html':assert u.query[3:] in details
+ if root/'works/index.html' in pages:
+  def work_ids(path):
+   return [a['data-work-id'] for _,a in pages[path] if 'data-work-id' in a]
+  featured=work_ids(root/'index.html')
+  listed=work_ids(root/'works/index.html')
+  assert len(featured)==3 and featured==listed[:3] and len(set(listed))==len(listed),'制作実績の掲載順を確認'
  for p in root.rglob('*.js'):subprocess.run(['node','--check',str(p)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
  if (root/'sitemap.xml').exists():
   assert {e.text for e in ElementTree.parse(root/'sitemap.xml').iter() if e.tag.endswith('}loc')}==canon

@@ -60,10 +60,12 @@ def build(out,posts,release=False,validate=False,*,works=(),media_loader=portfol
     if release:s=s.replace('<meta name="robots" content="noindex,nofollow">','')
    file.parent.mkdir(parents=True,exist_ok=True)
    file.write_text(paths(s))
+  # Render media once. The homepage shares the portfolio's publication order.
+  portfolio_page=portfolio.render((D/'works.html').read_text(),works,dest,media_loader)
   for n in ['index',*labels,'404']:
-   s=(D/(n+'.html')).read_text()
+   s=portfolio_page if n=='works' else (D/(n+'.html')).read_text()
    if n in ('index','works'):s=case_link(s,posts)
-   if n=='works':s=portfolio.render(s,works,dest,media_loader)
+   if n=='index':s=portfolio.render_home(s,portfolio_page)
    if n in ('index','news'):s=listing(s,posts,n=='index')
    write(n,s)
   for x in posts:write('news/'+x['id'],articles(x))
