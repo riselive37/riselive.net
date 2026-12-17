@@ -95,6 +95,12 @@ def cms_works(initial=True,reader=None):
     # Only the caption is editable on the curated cards. Their links, artwork
     # and order stay independent of changes to the original CMS records.
     curated=[dict(id=r['id'],description=work_description(r)) for r in rows if r['id'] in FIXED_WORKS]
+    # Store only the reference ID. The public news build decides whether it is linkable.
+    refs={row['id']:row.get('relatedArticle') for row in rows}
+    for work in fresh+curated:
+        ref=refs[work['id']]
+        if isinstance(ref,dict) and isinstance(ref.get('id'),str):
+            work['article_id']=ref['id']
     return sorted(fresh,key=lambda w:(w['published'],w['id']),reverse=True)+curated
 
 def download(path):
@@ -215,3 +221,32 @@ def render_home(home, portfolio_page):
     require(len(cards)==3 and home.count('<!--latest-works-->')==home.count('<!--latest-work-dialogs-->')==1,
             'トップの制作実績3件と挿入位置を確認')
     return home.replace('<!--latest-works-->','\n'.join(cards)).replace('<!--latest-work-dialogs-->','\n'.join(dialogs))
+
+def link_articles(source, works, posts):
+    """Add independent controls only on the listing and only for published articles."""
+    published={post['id'] for post in posts}
+    links={w['id']:w['article_id'] for w in works if w.get('article_id') in published}
+    if not links:return source
+
+    def linked_card(match):
+        tag,attrs,work_id,body,action=match.groups()
+        article=links.pop(work_id,None)
+        if not article:return match[0]
+        # Keep the filter and anchor identity on the grid item. The original
+        # destination or dialog stays on the primary control, beside the story.
+        attrs=attrs.replace(' class="work-card"','')
+        wrapper=''.join(re.findall(r' (?:data-category|data-work-id|id)="[^"]+"',attrs))
+        trigger=re.sub(r' (?:data-category|data-work-id|id)="[^"]+"','',attrs)
+        name=re.search(r'<strong>([^<]+)</strong>',body)[1]
+        label=re.search(r'<span class="work-label">([^<]+)</span>',body)[1]
+        title=f'{name}（{label}）'
+        return (f'<div class="work-card with-article"{wrapper}>{body}<div class="work-actions">'
+                f'<{tag} class="work-link work-primary"{trigger} aria-label="{action}　{title}">{action}</{tag}>'
+                f'<a class="work-story" href="/news/{article}/" aria-label="制作の詳細を読む　{title}">'
+                '制作の詳細を読む <span aria-hidden="true">→</span></a></div></div>')
+
+    pattern=(r'<(a|button)([^>]* class="work-card"[^>]* data-work-id="([A-Za-z0-9_-]+)"[^>]*)>'
+             r'(.*?)<span class="work-link">([^<]+)</span>\s*</\1>')
+    result=re.sub(pattern,linked_card,source,flags=re.S)
+    require(not links,'制作実績と関連記事の対応を確認')
+    return result

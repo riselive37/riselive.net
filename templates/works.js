@@ -47,7 +47,7 @@
     remember();
     const matches = render();
     const target = expanded ? matches[initial] : group.querySelector('[aria-pressed=true]');
-    target.focus({preventScroll:true});
+    (target.querySelector('.work-primary') || target).focus({preventScroll:true});
     target.scrollIntoView({block:'start'});
   });
   render();

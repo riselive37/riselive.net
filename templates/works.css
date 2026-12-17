@@ -51,7 +51,7 @@
 .work-grid strong{font-size:1.1875rem;margin:10px 0 5px;letter-spacing:.01em}
 .work-description{max-width:100%;overflow-wrap:anywhere}
 .work-link{margin-top:9px}
-.work-grid>*:hover .work-link,.work-intro a:hover{text-decoration:underline;text-underline-offset:4px}
+.work-grid>*:not(.with-article):hover .work-link,.work-actions>*:hover,.work-intro a:hover{text-decoration:underline;text-underline-offset:4px}
 .portfolio{padding-bottom:var(--space)}
 #expand{display:flex;margin:42px auto 0;min-width:210px}
 .case-link{font-size:.9375rem}
@@ -85,3 +85,12 @@
 #expand[hidden]{display:none}
 
 .work-intro a{min-height:40px}
+
+/* The primary action covers the artwork; the article stays a separate link. */
+.work-grid .with-article{position:relative;isolation:isolate;min-width:0}
+.work-actions{display:flex;align-items:center;flex-wrap:wrap;gap:0 1.2rem;margin-top:3px}
+.work-actions>*{display:inline-flex;align-items:center;gap:.35em;min-height:40px;margin:0;color:var(--action);font-size:.9375rem;font-weight:600}
+.work-primary::after{content:"";position:absolute;inset:0}
+.work-story{position:relative;z-index:1}
+.work-story span{font-size:1.1em}
+@media(max-width:960px){.work-actions{column-gap:1rem}.work-actions>*{min-height:44px;font-size:.9rem}}

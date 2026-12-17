@@ -66,6 +66,7 @@ def build(out,posts,release=False,validate=False,*,works=(),media_loader=portfol
    s=portfolio_page if n=='works' else (D/(n+'.html')).read_text()
    if n in ('index','works'):s=case_link(s,posts)
    if n=='index':s=portfolio.render_home(s,portfolio_page)
+   if n=='works':s=portfolio.link_articles(s,works,posts)
    if n in ('index','news'):s=listing(s,posts,n=='index')
    write(n,s)
   for x in posts:write('news/'+x['id'],articles(x))
