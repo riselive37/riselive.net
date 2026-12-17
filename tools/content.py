@@ -95,6 +95,7 @@ def normalize(v):
  return dict(id=i,title=title,body=body,description=desc,image=url,size=size,alt=str(v.get('imageAlt') or ''),date=day(v['publishedAt']),updated=day(v.get('revisedAt') or v.get('updatedAt') or v['publishedAt']),cat=aliases[cat],caseStudy=bool(v.get('caseStudy') or cat=='支援事例'))
 # Optional line breaks for reviewed headlines only. Never treat CMS text as markup.
 _HEADLINES = (
+ ('日田市・','月隈こども園様の','ホームページを','リニューアルし、','パンフレットも','制作しました'),
  ('ChatGPTは情報を','抜き取られる？','と心配な方へ'),
  ('「仕事でChatGPTを','使っても大丈夫？」','と聞かれたら','知っておきたい基本知識'),
  ('SimpleMindを', 'ToDoボード化する', '専用ツールを', '制作しました'),
