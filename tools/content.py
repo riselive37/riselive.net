@@ -132,13 +132,14 @@ def fragment(x,allposts,mock):
  if x['caseStudy']:h+='<a class="more" href="works.html#cases">実績・事例に戻る</a>'
  elif x['cat']=='work':h+='<a class="more" href="works.html#cases">ほかの支援事例を見る</a>'
  return h+'</div>'
-def request(offset,endpoint='news',*,credential=None):
+def request(offset,endpoint='news',*,credential=None,orders='-publishedAt,-createdAt'):
  require(endpoint in ('news','works'),'取得先を確認')
+ require(orders in ('-publishedAt,-createdAt','system:default'),'並び順の指定を確認')
  domain=os.environ['MICROCMS_SERVICE_DOMAIN'] if credential is None else 'riselive'
  require(domain=='riselive','サービスの指定を確認')
  c=http.client.HTTPSConnection(domain+'.microcms.io',timeout=12)
  try:
-  c.request('GET','/api/v1/'+endpoint+'?limit=20&offset='+str(offset)+'&orders=-publishedAt,-createdAt',headers={'X-MICROCMS-API-KEY':os.environ['MICROCMS_API_KEY'] if credential is None else credential})
+  c.request('GET','/api/v1/'+endpoint+'?limit=20&offset='+str(offset)+'&orders='+orders,headers={'X-MICROCMS-API-KEY':os.environ['MICROCMS_API_KEY'] if credential is None else credential})
   res=c.getresponse()
   require(res.status==200,'取得失敗 HTTP '+str(res.status))
   raw=res.read(5500001)

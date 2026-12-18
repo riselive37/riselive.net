@@ -84,24 +84,24 @@ def normalize_work(row):
                 thumbnail=thumbnail,gallery=gallery)
 
 def cms_works(initial=True,reader=None):
-    if reader is None:reader=lambda offset:request(offset,endpoint='works')
+    # Follow the manual order set in the microCMS admin list (system:default).
+    if reader is None:reader=lambda offset:request(offset,endpoint='works',orders='system:default')
     rows=fetch(reader)
     ids=[r.get('id') for r in rows]
     require(all(isinstance(i,str) and re.fullmatch(r'[A-Za-z0-9_-]{1,128}',i) for i in ids)
             and len(ids)==len(set(ids)), '制作実績IDの誤り・重複')
     if initial:require(set(FIXED_WORKS)<=set(ids),'初回は承認済み8件の照合が必要')
     require(rows==fetch(reader),'制作実績の取得中に変更を検出')
-    fresh=[normalize_work(r) for r in rows if r['id'] not in FIXED_WORKS]
-    # Only the caption is editable on the curated cards. Their links, artwork
-    # and order stay independent of changes to the original CMS records.
-    curated=[dict(id=r['id'],description=work_description(r)) for r in rows if r['id'] in FIXED_WORKS]
+    # Only the caption is editable on the curated cards. Their links and artwork
+    # stay independent of the CMS records; their position follows the CMS order.
+    works=[normalize_work(r) if r['id'] not in FIXED_WORKS else
+           dict(id=r['id'],description=work_description(r)) for r in rows]
     # Store only the reference ID. The public news build decides whether it is linkable.
-    refs={row['id']:row.get('relatedArticle') for row in rows}
-    for work in fresh+curated:
-        ref=refs[work['id']]
+    for work,row in zip(works,rows):
+        ref=row.get('relatedArticle')
         if isinstance(ref,dict) and isinstance(ref.get('id'),str):
             work['article_id']=ref['id']
-    return sorted(fresh,key=lambda w:(w['published'],w['id']),reverse=True)+curated
+    return works
 
 def download(path):
     # Media uses a separate unauthenticated connection. Never follow redirects.
@@ -142,8 +142,9 @@ def render(source,works,root,loader=download):
         marker=f'<!--description:{work_id}-->'
         require(source.count(marker)==1,'制作実績の説明文の挿入位置を確認')
         source=source.replace(marker,description_html(descriptions.get(work_id,'')))
+    cms_order=[w['id'] for w in works]
     works=[w for w in works if w['id'] not in FIXED_WORKS]
-    if not works:return source
+    if not works:return arrange(source,{},cms_order)
     # Keep the approved filter order even when the newest entry is print or other.
     js=root/'works.js'
     order="['ALL', ...cards.map(card => card.dataset.category)]"
@@ -164,7 +165,7 @@ def render(source,works,root,loader=download):
             cache[path]=(name,w,h)
         name,w,h=cache[path]
         return f'<img src="/{name}" alt="{escape(alt)}" width="{w}" height="{h}" loading="lazy">'
-    cards=[]
+    cards={}
     dialogs=[]
     for work in works:
         title=escape(work['title'])
@@ -174,11 +175,11 @@ def render(source,works,root,loader=download):
         attrs=f'class="work-card" data-category="{work["kind"]}" data-work-id="{work["id"]}"'
         url=escape(work['url'])
         if url and not work['gallery']:
-            cards.append(f'<a {attrs} href="{url}" target="_blank" rel="noopener">{card}<span class="work-link">サイトを見る ↗</span></a>')
+            cards[work['id']]=f'<a {attrs} href="{url}" target="_blank" rel="noopener">{card}<span class="work-link">サイトを見る ↗</span></a>'
             continue
         key='project-'+work['id']
         action='画像・サイトを見る ＋' if url else '画像を見る ＋'
-        cards.append(f'<button type="button" {attrs} data-show="{key}">{card}<span class="work-link">{action}</span></button>')
+        cards[work['id']]=f'<button type="button" {attrs} data-show="{key}">{card}<span class="work-link">{action}</span></button>'
         images=[]
         seen=set()
         for pic in work['gallery'] or [work['thumbnail']]:
@@ -190,9 +191,31 @@ def render(source,works,root,loader=download):
         dialogs.append(f'<dialog id="pop-{key}" aria-labelledby="label-{key}"><div class="panel">'
                        f'<form method="dialog"><button class="close" aria-label="閉じる">×</button></form>'
                        f'<h2 id="label-{key}">{title}</h2>{"".join(images)}{link}</div></dialog>')
-    grid='<div class="work-grid" id="projects">'
-    require(source.count(grid)==source.count('</body>')==1,'制作実績の挿入位置を確認')
-    return source.replace(grid,grid+'\n'+'\n'.join(cards)).replace('</body>','\n'.join(dialogs)+'\n</body>')
+    require(source.count('</body>')==1,'制作実績の挿入位置を確認')
+    return arrange(source,cards,cms_order).replace('</body>','\n'.join(dialogs)+'\n</body>')
+
+GRID='<div class="work-grid" id="projects">'
+
+def arrange(source,cards,order):
+    """Lay out every card in the microCMS admin order.
+
+    The curated cards keep their approved template markup; only their position
+    changes. A curated card whose CMS entry is gone stays at the end, as before.
+    """
+    require(source.count(GRID)==1,'制作実績の挿入位置を確認')
+    head,rest=source.split(GRID,1)
+    end=rest.index('\n    </div>')
+    grid,tail=rest[:end],rest[end:]
+    static={}
+    pattern=r'\s*<(a|button) class="work-card" data-work-id="([A-Za-z0-9_-]+)"[^>]*>.*?</\1>'
+    for m in re.finditer(pattern,grid,flags=re.S):
+        static[m[2]]=m[0].lstrip('\n')
+    require(set(static)==set(FIXED_WORKS) and not re.sub(pattern,'',grid,flags=re.S).strip(),
+            '制作実績のひな形を確認')
+    require(not set(cards)&set(static) and set(cards)<=set(order),'制作実績の並び順を確認')
+    merged={**static,**cards}
+    ids=[i for i in order if i in merged]+[i for i in FIXED_WORKS if i not in order]
+    return head+GRID+'\n'+'\n'.join(merged[i].strip() for i in ids)+tail
 
 def render_home(home, portfolio_page):
     """Use the first three server-rendered cards, including their original actions.
